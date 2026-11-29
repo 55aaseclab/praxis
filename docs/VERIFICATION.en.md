@@ -200,3 +200,11 @@ The managed blue/green installation completed a routine image rollout: the activ
 ### Deployment and running readback (supplement)
 
 The managed blue/green installation completed a routine image rollout: green is the active writer running **0.1.163** (healthy) with the 0.1.162 slot healthy for rollback. The `business.json` `apps.projects` entry and the stale letters/profiles provider metadata were removed (pre-change backup retained), the managed core group dropped the projects service, and its container was stopped and removed; the letters/profiles private-document mounts disappeared from the gateway environment with the apps retired. Anonymous public homepage readback shows zero letters/profiles/projects app references with exactly three app source links; `/apps/projects/` returns 404. `projects.db` and the private document originals remain untouched in the installation workspace. This evidence commit changes no runtime source or app pin.
+
+## Lattice video-engine removal — source checks (0.1.164)
+
+Removed the Remotion and HyperFrames video engines from Lattice (app 0.3.1) under maintenance authorization: the two engine packages, their adapters, the prune-video-engines packaging step and the Dockerfile prune layers; the video backend registry now returns 503 `VIDEO_BACKEND_UNAVAILABLE` for render requests when no engine is registered. Platform-side, the prune packaging asserts and the video-engine pruning test were removed. The app guide's video section was updated with the version bump. The full platform suite runs **448** tests: the committed tree passes **431** with 14 optional skips and **3** failures caused solely by the pre-existing uncommitted maintenance-model working change that is not part of this release. Versions align on one PATCH at **0.1.164**; the engine removal was published in the Lattice repository first (main `b2825f1`) and the platform pin followed. This section claims no independent business-client acceptance.
+
+### Deployment and running readback (supplement)
+
+The managed blue/green installation completed a routine image rollout: blue is the active writer running **0.1.164** (healthy) with the 0.1.163 slot healthy for rollback; the Lattice slides service was rebuilt with the image. This evidence commit changes no runtime source or app pin.

@@ -468,3 +468,11 @@ Calendar 按设备、身份使用 IndexedDB，首次授权使用时保留并导�
 ### 部署与运行回读（补充记录）
 
 受管蓝绿安装完成例行镜像切换：green 活动写者运行 **0.1.163**（healthy），0.1.162 槽健康可回滚。`business.json` 的 `apps.projects` 登记与 letters/profiles 失效 provider 元数据移除（操作前备份保留），受管核心组移除 projects 服务，对应容器停止并移除；letters/profiles 私档挂载随应用退役从网关环境消失。匿名公开主页回读：零 letters/profiles/projects 应用引用，应用源码链接恰为三个应用；`/apps/projects/` 返回 404。`projects.db` 与私档原件原样保留在安装工作区。验收记录提交不改变运行代码或应用固定版本。
+
+## 0.1.164——Lattice 视频引擎移除源码检查
+
+按维护授权从 Lattice（应用 0.3.1）移除 Remotion 与 HyperFrames 两个视频引擎：删除引擎包依赖、两个适配器目录、prune-video-engines 打包步骤与 Dockerfile 修剪层；视频后端登记表改为无可登记引擎时渲染请求返回 503 `VIDEO_BACKEND_UNAVAILABLE`。平台侧删除 prune 打包断言与视频引擎修剪测试。应用文档（README 视频章节）随版本更新。全套平台合成检查 **448** 项：提交树内 **431** 通过、14 项可选跳过、**3** 项失败仅由既有未提交 maintenance 模型变更引起，未随本发行提交。版本按一次 PATCH 对齐 **0.1.164**；Lattice 引擎移除以其自身提交（main `b2825f1`）先行发布，平台随后固定。本节不宣称独立业务客户端验收。
+
+### 部署与运行回读（补充记录）
+
+受管蓝绿安装完成例行镜像切换：blue 活动写者运行 **0.1.164**（healthy），0.1.163 槽健康可回滚；Lattice slides 服务随镜像重建。验收记录提交不改变运行代码或应用固定版本。
