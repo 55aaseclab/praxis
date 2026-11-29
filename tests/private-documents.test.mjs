@@ -7,9 +7,16 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { createPrivateDocumentHandler } from '../src/private-documents.mjs';
 import { setAppFacts } from '../public/app-registry.js';
-import * as lettersProvider from '../third_party/letters/praxis-provider.mjs';
-import * as profilesProvider from '../third_party/profiles/praxis-provider.mjs';
-setAppFacts(['letters', 'profiles'].map(id => ({ id, name: id, entry: { nativePath: '/apps/' + id + '/', policy: 'document-owner' } })));
+const syntheticDocumentProvider = appId => ({
+  describe: () => ({ version: 1, appId, name: appId, cards: { supported: true }, readOperations: [], dataSources: [{ id: 'documents', label: 'Documents', kind: 'source', location: {} }] }),
+  async getCards(context) {
+    try {
+      const value = await context.read('api/documents');
+      const items = (value.items || []).map(doc => ({ id: `${appId}:doc:${doc.id}`, appId, resourceId: doc.id, revision: doc.revision, kind: 'result', title: doc.name, primaryAction: { label: { en: 'Open' }, href: `/apps/${appId}/#document=${doc.id}` }, evidence: [{ label: 'Original', href: `/apps/${appId}/#document=${doc.id}`, revision: doc.revision }], ...(doc.preview ? { preview: doc.preview } : {}) }));
+      return { status: 'ready', items };
+    } catch { return { status: 'unavailable', items: [] }; }
+  },
+});setAppFacts(['letters', 'profiles'].map(id => ({ id, name: id, entry: { nativePath: '/apps/' + id + '/', policy: 'document-owner' } })));
 
 async function fixture(t, { authorize, configured = true } = {}) {
   const area = await mkdtemp(join(tmpdir(), 'private-doc-store-'));
@@ -170,13 +177,14 @@ test('native catalogs feed real Letters and Profiles cards that satisfy the stri
   const { root, get } = await fixture(t, { authorize: () => { if (!allowed) throw Object.assign(new Error('Denied'), { status: 403 }); } });
   const original = '# Synthetic source\nRead the actual authorized document.';
   await writeFile(join(root, 'Correspondence.md'), original); await writeFile(join(root, 'Metadata only.pdf'), '%PDF-SYNTHETIC_BINARY_NOT_A_SUMMARY');
-  for (const provider of [lettersProvider, profilesProvider]) {
+  for (const appId of ['letters', 'profiles']) {
+    const provider = syntheticDocumentProvider(appId);
     let reads = 0;
     const context = { identity: { userId: 'synthetic-owner' }, read: async path => { reads++; assert.equal(path, 'api/documents'); const response = await get(); if (!response.ok) throw new Error('Denied'); return response.json(); } };
     const result = await provider.getCards(context); assert.equal(result.status, 'ready'); assert.equal(result.items.length, 2); assert.equal(reads, 1);
     const cards = result.items;
     const text = cards.find(card => card.title === 'Correspondence.md'), binary = cards.find(card => card.title === 'Metadata only.pdf');
-    assert.match(text.revision, /^[a-f0-9]{64}$/); assert.match(text.primaryAction.href, new RegExp('^/apps/' + provider.describe().appId + '/#document=[a-f0-9]{64}$'));
+    assert.match(text.revision, /^[a-f0-9]{64}$/); assert.match(text.primaryAction.href, new RegExp('^/apps/' + appId + '/#document=[a-f0-9]{64}$'));
     assert.equal(text.evidence[0].href, text.primaryAction.href); assert.equal(binary.preview, undefined);
     assert.equal(await (await get('/' + text.resourceId)).text(), original);
     allowed = false;

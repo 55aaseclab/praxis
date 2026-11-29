@@ -59,30 +59,30 @@ test('aggregate status rejects missing business services and stale inventories',
 });
 
 test('optional storage metadata publisher extends the exact unified inventory', async () => {
-  const { operations } = harness(), expectedServices = ['business', 'projects', 'slides-business', 'storage-status'];
+  const { operations } = harness(), expectedServices = ['business', 'slides-business', 'storage-status'];
   operations.business = async args => args[0] === 'validate' ? { services: expectedServices } : { healthy: true, expectedServices, services: expectedServices.map(name => ({ name, state: 'running', health: 'healthy' })) };
   const result = await main(['status'], operations);
   assert.equal(result.healthy, true);
-  assert.equal(result.services.length, appServiceCount + 5);
-  assert.equal((await main(['up'], operations)).services.length, appServiceCount + 5);
+  assert.equal(result.services.length, appServiceCount + 4);
+  assert.equal((await main(['up'], operations)).services.length, appServiceCount + 4);
   operations.business = async () => ({ healthy: true, expectedServices, services: expectedServices.slice(0, 2).map(name => ({ name })) });
   assert.equal((await main(['status'], operations)).healthy, false);
 });
 
 test('dynamic inventory cannot redefine away required services or add unrelated containers', async () => {
   const { operations } = harness();
-  for (const expectedServices of [['core', 'business'], ['business', 'projects', 'unrelated'], ['business', 'projects', 'projects']]) {
+  for (const expectedServices of [['core', 'business'], ['business', 'slides-business', 'unrelated'], ['business', 'slides-business', 'slides-business']]) {
     operations.business = async () => ({ healthy: true, expectedServices, services: expectedServices.map(name => ({ name })) });
     assert.equal((await main(['status'], operations)).healthy, false);
   }
 });
 
 test('one Projects service extends the inventory without creating a service per business project', async () => {
-  const { operations } = harness(), expectedServices = ['business', 'projects', 'slides-business', 'storage-status'];
+  const { operations } = harness(), expectedServices = ['business', 'slides-business', 'storage-status'];
   operations.business = async args => args[0] === 'validate' ? { services: expectedServices } : { healthy: true, expectedServices, services: expectedServices.map(name => ({ name, state: 'running', health: 'healthy' })) };
   const result = await main(['status'], operations);
-  assert.equal(result.healthy, true); assert.equal(result.services.length, appServiceCount + 5);
-  operations.business = async () => ({ healthy: true, expectedServices, services: expectedServices.filter(name => name !== 'projects').map(name => ({ name })) });
+  assert.equal(result.healthy, true); assert.equal(result.services.length, appServiceCount + 4);
+  operations.business = async () => ({ healthy: true, expectedServices, services: expectedServices.filter(name => name !== 'slides-business').map(name => ({ name })) });
   assert.equal((await main(['status'], operations)).healthy, false);
 });
 

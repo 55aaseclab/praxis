@@ -52,14 +52,14 @@ test('all built-in source repositories and build recipes are registered with exi
   const ancillary = { id: 'private-ancillary', path: join(root, 'private', 'archived-source') };
   config.sourceRepos = [ancillary];
   const result = await registerWorkspace(config, root);
-  assert.equal(result.sourceRepos.length, 8);
-  for (const id of ['projects', 'letters', 'profiles', 'polaris']) {
+  assert.equal(result.sourceRepos.length, 5);
+  for (const id of ['polaris']) {
     assert.deepEqual(result.sourceRepos.find(item => item.id === id), { id, path: join(root, 'third_party', id) });
   }
   assert.deepEqual(result.sourceRepos.find(item => item.id === ancillary.id), ancillary);
   const paths = result.sourceRepos.find(item => item.id === 'praxis').paths;
   for (const path of ['packaging', 'compose.apps.yaml', 'compose.business.yaml', 'compose.polaris-viewer.yaml', 'compose.polaris-observations.yaml']) assert.ok(paths.includes(path));
   assert.equal(result.appSources.some(item => item.source.includes('polaris')), false);
-  await rm(join(root, 'third_party/projects/.git'), { recursive: true });
-  await assert.rejects(registerWorkspace(config, root), /Required source repository is missing: projects/);
+  await rm(join(root, 'third_party/tingproof/.git'), { recursive: true });
+  await assert.rejects(registerWorkspace(config, root), /Required source repository is missing: tingproof/);
 });

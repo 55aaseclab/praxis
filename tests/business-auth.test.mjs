@@ -697,7 +697,7 @@ test('self-service spaces enable public member PKCE consent and exactly scoped M
   assert.equal(f.store.isPlatformAdmin(owner.user.id), false);
   assert.equal(f.store.getWebEntryPolicy(owner.user.id), null);
   const details = await (await read(owner, path)).json();
-  assert.equal(details.apps.length, 6);
+  assert.equal(details.apps.length, 3);
   assert.ok(details.apps.every(app => app.enabled === false));
   assert.ok(details.apps.every(app => !app.availableActions.length && !app.availableResources.length), 'new space has no effective business access');
   assert.equal((await call(owner, path + '/apps/slides', { enabled: true }, 'PUT')).status, 200);
@@ -1011,9 +1011,9 @@ test('space catalog includes every installed app and retains business adapter ID
   const read = path => f.request(prefix + path, { headers: { Cookie: owner.cookie } });
   const call = (path, input, method = 'POST') => f.json(prefix + path, input, { method, headers: { Cookie: owner.cookie, 'X-CSRF-Token': owner.body.csrfToken } });
   const { catalog } = await (await read('')).json();
-  assert.equal(catalog.length, 6);
+  assert.equal(catalog.length, 3);
   assert.deepEqual(catalog.map(app => app.webAppId), f.store.registry.apps.map(app => app.id));
-  assert.equal(new Set(catalog.map(app => app.id)).size, 6);
+  assert.equal(new Set(catalog.map(app => app.id)).size, 3);
   for (const app of catalog) {
     const declared = f.store.registry.getApp(app.webAppId), business = declared.integration.business;
     assert.equal(app.id, business?.adapterId || declared.id);
@@ -1026,13 +1026,13 @@ test('space catalog includes every installed app and retains business adapter ID
   const slide = catalog.find(app => app.id === 'slides');
   assert.equal(slide.webAppId, 'lattice-slides'); assert.equal(slide.enrollmentAllowed, true);
     for (const id of ['tingproof']) assert.equal(catalog.find(app => app.id === id).enrollmentAllowed, true);
-  for (const id of ['polaris', 'letters', 'profiles']) assert.equal(catalog.find(app => app.id === id).enrollmentAllowed, false);
+  for (const id of ['polaris']) assert.equal(catalog.find(app => app.id === id).enrollmentAllowed, false);
   const space = await (await call('', { type: 'family' })).json(), path = `/${space.id}`;
   const details = await (await read(path)).json();
   assert.deepEqual(details.apps.map(({ enabled, availableActions, availableResources, ...app }) => app), catalog);
   assert.ok(details.apps.every(app => app.enabled === false));
   assert.ok(details.apps.every(app => !app.availableActions.length && !app.availableResources.length), 'new space has no effective business access');
-  for (const id of ['polaris', 'letters', 'profiles', 'unknown', '__proto__']) {
+  for (const id of ['polaris', 'unknown', '__proto__']) {
     assert.equal((await call(path + `/apps/${id}`, { enabled: true }, 'PUT')).status, 403);
     assert.equal(f.store.db.prepare('SELECT COUNT(*) AS n FROM auth_space_apps WHERE space_id=?').get(space.id).n, 0, 'rejected enrollment has no side effect');
   }

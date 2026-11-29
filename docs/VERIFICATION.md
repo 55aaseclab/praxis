@@ -456,3 +456,11 @@ Calendar 按设备、身份使用 IndexedDB，首次授权使用时保留并导�
 ### 部署与运行回读（补充记录）
 
 受管蓝绿安装完成例行镜像切换：blue 活动写者运行 **0.1.162**（healthy），0.1.161 槽健康可回滚。`business.json` 的 `apps.intelligence` 登记与失效 provider 元数据移除（操作前备份保留），受管描述与 Compose 文件移除 intelligence 服务，对应容器停止并移除。匿名公开主页回读：零 intelligence 引用，应用源码链接恰为六个应用；`/apps/intelligence/` 返回 404，`/apps/tingproof/` 仍为受保护 401。既有安装的 `intelligence.db` 与配置的工作目录原样保留。验收记录提交不改变运行代码或应用固定版本。
+
+## 0.1.163——Letters、Profiles 与 Projects 退役源码检查
+
+按维护授权移除 Letters、Profiles 与 Projects：三个子模块、`.gitmodules` 条目、安装登记、受管服务（projects 核心组服务与 letters/profiles 文档只读挂载）、生成构建上下文及相关测试引用全部删除；依赖 Projects 原生服务的 planning 集成测试、依赖文档所有者应用的部署控制器私档挂载测试随主体删除，私档处理器改用合成 document-owner 供数覆盖。应用文档按最终公开提交（Letters `a43b807`、Profiles `f48a6c39`、Projects `88c1d7bc`）存档于 `docs/letters/`、`docs/profiles/`、`docs/projects/` 并附退役说明。全套平台合成检查 **449** 项：提交树内 **432** 通过、14 项可选跳过、**3** 项失败仅由既有未提交 maintenance 模型变更引起，未随本发行提交。版本按一次 PATCH 对齐 **0.1.163**。三个公开仓库（`55aaseclab/letters`、`55aaseclab/profiles`、`55aaseclab/projects`）的删除属发布动作，与源码提交分开执行并单独记录。既有安装的 `projects.db` 与私档原件原样保留。本节不宣称独立业务客户端验收。
+
+### 部署与运行回读（补充记录）
+
+受管蓝绿安装完成例行镜像切换：运行 **0.1.163**（healthy），0.1.162 槽健康可回滚。`business.json` 的 `apps.projects` 登记移除（操作前备份保留），受管描述与 Compose 文件移除 projects 服务，对应容器停止并移除；letters/profiles 私档挂载随应用退役从网关环境消失。匿名公开主页回读：零 letters/profiles/projects 引用，应用源码链接恰为三个应用；`/apps/projects/` 返回 404。既有数据原件原样保留。验收记录提交不改变运行代码或应用固定版本。

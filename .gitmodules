@@ -1,15 +1,3 @@
-[submodule "letters"]
-	path = third_party/letters
-	url = https://github.com/55aaseclab/letters.git
-	branch = main
-[submodule "profiles"]
-	path = third_party/profiles
-	url = https://github.com/55aaseclab/profiles.git
-	branch = main
-[submodule "projects"]
-	path = third_party/projects
-	url = https://github.com/55aaseclab/projects.git
-	branch = main
 [submodule "tingproof"]
 	path = third_party/tingproof
 	url = https://github.com/55aaseclab/tingproof.git

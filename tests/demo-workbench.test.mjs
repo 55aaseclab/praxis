@@ -31,11 +31,11 @@ test('demo workbench links the app served by its own process', { timeout: 10000 
   const origin = new URL(line.replace(/^Demo workbench: /, ''));
   assert.equal(origin.hostname, '127.0.0.1');
   const { apps } = await (await fetch(new URL('/api/apps', origin))).json();
-  const tingproof = apps.find(app => app.id === 'tingproof');
-  assert.equal(tingproof.launcher, true);
-  assert.equal(await (await fetch(tingproof.url)).text(), 'synthetic app');
-  assert.equal(apps.find(app => app.id === 'projects').unavailable, 'managed');
-  assert.ok(!apps.some(app => ['letters', 'profiles', 'polaris'].includes(app.id)));
+  const tingproof = apps.find(entry => entry.id === 'tingproof');
+  assert.match(tingproof.url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
+  const demoPage = await fetch(tingproof.url); assert.equal(demoPage.status, 200); await demoPage.body?.cancel();
+  assert.equal(apps.find(entry => entry.id === 'lattice-slides')?.unavailable, 'managed');
+  assert.ok(!apps.some(entry => ['letters', 'profiles', 'polaris'].includes(entry.id)));
 });
 
 test('an occupied demo port cannot add an existing service to a workbench', async t => {

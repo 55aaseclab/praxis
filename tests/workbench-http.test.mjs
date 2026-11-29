@@ -36,13 +36,13 @@ test('fresh checkout serves the workbench without revealing an owner collection'
   assert.equal(registry.status, 200);
   const { apps } = await registry.json();
   assert.deepEqual(apps.map(app => app.id).sort(), [
-    'lattice-slides', 'projects', 'tingproof',
+    'lattice-slides', 'tingproof',
   ]);
   for (const app of apps) {
     assert.equal(app.unavailable, 'managed');
     assert.equal(app.url ?? app.path ?? app.port, undefined);
   }
-  for (const id of ['letters', 'profiles', 'polaris']) assert.equal((await request('/apps/' + id + '/')).status, 404);
+  for (const id of ['polaris']) assert.equal((await request('/apps/' + id + '/')).status, 404);
   const health = await request('/health');
   assert.equal((await health.json()).status, 'ok');
 });
@@ -93,17 +93,15 @@ test('an installed static app serves its page, navigation and named assets only'
   assert.equal((await request('/')).status, 200);
 });
 
-test('the shipped directory preserves managed grants, owner readers and the Projects directory', async () => {
+test('the shipped directory preserves managed grants and the runtime viewer', async () => {
   const registered = await readApps(WORKSPACE_ROOT, { publicUrlsFile: null });
   const origin = 'https://workbench.example.test';
   const list = identity => gatewayApps(registered, identity, origin);
-  const grants = { apps: ['projects', 'letters', 'polaris'] };
-  const ordinary = list(grants);
-  assert.deepEqual(ordinary.map(app => app.id).sort(), ['projects']);
-  assert.equal(ordinary.find(app => app.id === 'projects').launcher, false);
-  assert.deepEqual(list({ ...grants, platformAdmin: true }).map(app => app.id).sort(), ['polaris', 'projects']);
+  const grants = { apps: ['polaris'] };
+  assert.deepEqual(list(grants).map(app => app.id).sort(), []);
+  assert.deepEqual(list({ ...grants, platformAdmin: true }).map(app => app.id).sort(), ['polaris']);
   const owner = list({ apps: registered.map(app => app.id), platformAdmin: true, documentOwner: true });
-  assert.equal(owner.length, 6);
+  assert.equal(owner.length, 3);
   assert.equal(owner.find(app => app.id === 'lattice-slides').url, origin + '/apps/slides/');
 });
 

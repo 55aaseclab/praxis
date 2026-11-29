@@ -9,7 +9,7 @@ test('every registered MCP tool has a real skill with its operation guide; new u
   assertMcpSkillCoverage(tools);
   const skills = skillsForTools(tools);
   const groups = new Set(BUSINESS_TOOLS.map(tool => tool.appId));
-  assert.ok(groups.has('projects'));
+  assert.ok(groups.has('tingproof'));
   assert.equal(skills.length, groups.size + 2); // Plus public guidance and control.
   assert.equal(new Set(skills.flatMap(skill => skill.tools)).size, tools.length);
   for (const skill of skills) {
@@ -25,5 +25,5 @@ test('every registered MCP tool has a real skill with its operation guide; new u
     assert.ok(skill.uri.startsWith('praxis://skills/'));
   }
   assert.throws(() => skillForTool({ name: 'unregistered_tool', appId: 'unknown-app' }), /No MCP skill/);
-  assert.throws(() => skillForTool({ name: 'projects_undocumented_mutation', appId: 'projects' }), /no operation guide/);
+  assert.throws(() => skillForTool({ name: 'tingproof_undocumented_mutation', appId: 'tingproof' }), /no operation guide/);
 });

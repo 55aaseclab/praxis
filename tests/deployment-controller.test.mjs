@@ -84,53 +84,6 @@ test('Docker stage pins nested gateway requests to the same color and preserves 
   assert.ok(!core.some(value => value.startsWith('com.docker.compose.')));
 });
 
-test('private documents are optional read-only web mounts and invalid configuration stops staging', async t => {
-  const { paths, controller } = await fixture(t);
-  await controller.prepare();
-  const calls = [];
-  const ops = new DockerDeploymentOps(paths, { run: async args => {
-    calls.push(args);
-    if (args[0] === 'inspect') throw new Error('Synthetic absent container.');
-    return '';
-  } });
-  const prototype = { Config: { Env: [] }, HostConfig: {}, Mounts: [] };
-  const prototypes = { core: prototype, web: prototype };
-  const state = { slots: { blue: { core: 'http://127.0.0.1:24326', web: 'http://127.0.0.1:24321' } } };
-  const stage = () => ops.stage('blue', 'sha256:synthetic', prototypes, state);
-  const created = service => calls.find(args => args[0] === 'create' && args.includes('praxis-blue-' + service));
-  const envFile = args => readFile(args[args.indexOf('--env-file') + 1], 'utf8');
-
-  await stage();
-  assert.ok(!created('web').some(arg => arg.includes('/run/praxis-documents/')));
-  assert.doesNotMatch(await envFile(created('web')), /PRAXIS_DOCUMENT_OWNER_ID|PRAXIS_(?:LETTERS|PROFILES)_DIR/);
-  calls.length = 0;
-
-  const config = { ownerId: 'synthetic-owner', letters: join(paths.root, 'letters'), profiles: join(paths.root, 'profiles') };
-  await mkdir(config.letters); await mkdir(config.profiles);
-  const file = join(paths.root, 'private-documents.json');
-  await writeFile(file, JSON.stringify(config), { mode: 0o600 });
-  await stage();
-  const core = created('core'), web = created('web'), webEnv = await envFile(web);
-  assert.match(webEnv, /^PRAXIS_DOCUMENT_OWNER_ID=synthetic-owner$/m);
-  assert.doesNotMatch(await envFile(core), /PRAXIS_DOCUMENT_OWNER_ID|PRAXIS_(?:LETTERS|PROFILES)_DIR/);
-  for (const id of ['letters', 'profiles']) {
-    const target = '/run/praxis-documents/' + id;
-    assert.deepEqual(web.filter(arg => arg.includes('target=' + target)), [
-      'type=bind,source=' + config[id] + ',target=' + target + ',readonly',
-    ]);
-    assert.ok(webEnv.split('\n').includes('PRAXIS_' + id.toUpperCase() + '_DIR=' + target));
-    assert.ok(!core.some(arg => arg.includes(config[id]) || arg.includes(target)));
-  }
-  calls.length = 0;
-  await chmod(file, 0o644);
-  await assert.rejects(stage(), { code: 'INVALID_PRIVATE_DOCUMENT_CONFIG' });
-  assert.deepEqual(calls, []);
-  await chmod(file, 0o600);
-  await writeFile(file, JSON.stringify({ ...config, profiles: config.letters }));
-  await assert.rejects(stage(), { code: 'INVALID_PRIVATE_DOCUMENT_CONFIG' });
-  assert.deepEqual(calls, []);
-});
-
 test('deployment CLI returns metadata and rejects unknown commands without executing Docker', async () => {
   const seen = [], controller = { status: async () => ({ enabled: false }) };
   assert.deepEqual(await main(['status'], { controller, print: value => seen.push(JSON.parse(value)) }), { enabled: false });
