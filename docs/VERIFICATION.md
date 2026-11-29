@@ -452,3 +452,7 @@ Calendar 按设备、身份使用 IndexedDB，首次授权使用时保留并导�
 ## 0.1.162——Intelligence 退役源码检查
 
 按维护授权移除 Intelligence：子模块、`.gitmodules` 条目、安装登记、受管 Compose 服务、生成构建上下文、数据清单 runtime 钩子（`inspectIntelligenceRuntime`）及相关测试引用全部删除。应用文档按最终公开提交 `4b6bb78825787846dcfab54e54ec4cecab51b047` 存档于 `docs/intelligence/` 并附退役说明。合成检查覆盖：装目录剩六个应用、生成 Compose 与声明一致、业务边界夹具改用剩余适配器（TingProof/Projects/Slides）、空间登记语义按业务应用权限模型重写、provider 端口/引导目标测试收敛至剩余 provider 应用（Polaris）、数据清单 Intelligence 专项删除。ai-native 场景去除 Intelligence 依赖。全套平台合成检查 **459** 项：提交树内 **445** 通过、14 项可选跳过、**0** 失败；工作区 3 项失败仅由既有未提交 maintenance 模型变更引起，未随本发行提交。版本按一次 PATCH 对齐 **0.1.162**。公开仓库 `55aaseclab/intelligence` 的删除属发布动作，与源码提交分开执行并单独记录。既有安装的 `intelligence.db` 与配置的工作目录原样保留。本节不宣称独立业务客户端验收。
+
+### 部署与运行回读（补充记录）
+
+受管蓝绿安装完成例行镜像切换：blue 活动写者运行 **0.1.162**（healthy），0.1.161 槽健康可回滚。`business.json` 的 `apps.intelligence` 登记与失效 provider 元数据移除（操作前备份保留），受管描述与 Compose 文件移除 intelligence 服务，对应容器停止并移除。匿名公开主页回读：零 intelligence 引用，应用源码链接恰为六个应用；`/apps/intelligence/` 返回 404，`/apps/tingproof/` 仍为受保护 401。既有安装的 `intelligence.db` 与配置的工作目录原样保留。验收记录提交不改变运行代码或应用固定版本。
