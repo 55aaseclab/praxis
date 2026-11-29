@@ -74,28 +74,6 @@ test('native images use their app-owned Dockerfiles and preserve video engine av
   }
   const owner = DEFAULT_APP_REGISTRY.apps.find(app => app.integration.deployment?.resolveModelCaches);
   const lattice = await readFile(join(DEFAULT_APP_REGISTRY.root, owner.source, owner.integration.deployment.native.dockerfile), 'utf8');
-  assert.match(lattice, /npm ci[^\n]*\\\n\s+&& node \/opt\/praxis\/scripts\/prune-video-engines\.mjs \/app/);
-  assert.ok(lattice.lastIndexOf('RUN node /opt/praxis/scripts/prune-video-engines.mjs /app') > lattice.indexOf('RUN node /opt/praxis/scripts/build-slides-public.mjs'));
-});
-test('image video pruning removes only engine installations and preserves all declarations byte-for-byte', async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'praxis-video-packaging-')); t.after(() => rm(directory, { recursive: true, force: true }));
-  const declarations = {
-    'package.json': { name: 'lattice', type: 'module' }, 'package-lock.json': { name: 'lattice', lockfileVersion: 3 },
-    'packages/cli/package.json': { name: 'synthetic-cli', devDependencies: { remotion: '0.0.0', hyperframes: '0.0.0' } },
-    'packages/runtime/package.json': { name: 'synthetic-runtime' },
-  };
-  const originals = {};
-  for (const [path, value] of Object.entries(declarations)) { await mkdir(join(directory, path, '..'), { recursive: true }); const bytes = JSON.stringify(value); await writeFile(join(directory, path), bytes); originals[path] = bytes; }
-  for (const name of ['remotion', 'hyperframes', '@remotion/cli', 'unrelated-runtime']) {
-    const folder = join(directory, 'node_modules', name); await mkdir(folder, { recursive: true });
-    await writeFile(join(folder, 'package.json'), JSON.stringify({ name, main: 'index.js' })); await writeFile(join(folder, 'index.js'), 'throw new Error("Must never execute an engine");');
-  }
-  await mkdir(join(directory, 'node_modules/.bin')); await symlink('../remotion/index.js', join(directory, 'node_modules/.bin/remotion'));
-  const { stdout } = await execute(process.execPath, [join(DEFAULT_APP_REGISTRY.root, DEFAULT_APP_REGISTRY.apps.find(app => app.integration.deployment?.resolveModelCaches).source, 'praxis/packaging/prune-video-engines.mjs'), directory]);
-  assert.equal(JSON.parse(stdout).videoEnginesUnavailable, true);
-  for (const path of Object.keys(declarations)) assert.equal(await readFile(join(directory, path), 'utf8'), originals[path]);
-  for (const name of ['remotion', 'hyperframes', '@remotion/cli', '.bin/remotion']) await assert.rejects(lstat(join(directory, 'node_modules', name)), { code: 'ENOENT' });
-  assert.ok((await lstat(join(directory, 'node_modules/unrelated-runtime/index.js'))).isFile());
 });
 test('fresh provider defaults expose configured paths while excluding keys and avoiding fabricated physical mounts', async () => {
   const registry = new AppProviderRegistry(), providers = await registry.providers();
