@@ -1,6 +1,6 @@
 # Praxis product requirements
 
-Version: 0.1.161 · [简体中文](PRD.md)
+Version: 0.1.162 · [简体中文](PRD.md)
 
 Praxis is a self-hosted platform for apps designed around work done by agents and results used by people. Users express what they want and authorize an agent to do the routine work. The app validates the actions, saves the result and presents it in a form people can read, watch or listen to. Each app owns its business objects, the operations that can change them and the interface that makes them understandable.
 
@@ -458,6 +458,7 @@ Every real project entry comes from Projects. Display all authorized project lin
 | v0.1.159 | 2026-11-26 | Retire the Reminder and Knowledge apps: remove their submodules, registration, managed services and tests, archive their documents under docs/, and delete their public repositories. |
 | v0.1.160 | 2026-11-26 | Retire the Travel and Memo apps: remove their submodules, registration, managed services and tests, archive their documents under docs/, and delete their public repositories. |
 | v0.1.161 | 2026-11-27 | Drop the workbench card program: remove attention cards, provider card projections, browser card modules and card preferences; keep the admin data inventory. |
+| v0.1.162 | 2026-11-29 | Retire the Intelligence app: remove its submodule, registration, managed service, provider inventory hooks and tests; archive its documents under docs/intelligence and delete its public repository. |
 
 ### Letters and Profiles
 

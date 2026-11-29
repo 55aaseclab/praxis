@@ -23,20 +23,6 @@
 !skills/*/SKILL.md
 
 # Dependency caches and Git metadata never belong in a release context.
-!third_party/intelligence/**/*.md
-!third_party/intelligence/apps.example.json
-!third_party/intelligence/package-lock.json
-!third_party/intelligence/package.json
-!third_party/intelligence/praxis-app.json
-!third_party/intelligence/praxis-integration.mjs
-!third_party/intelligence/praxis-provider.mjs
-!third_party/intelligence/praxis/**
-!third_party/intelligence/public/praxis-icon.svg
-!third_party/intelligence/skills/*/SKILL.md
-!third_party/intelligence/src/**/*.js
-!third_party/intelligence/src/**/*.mjs
-!third_party/intelligence/src/*.js
-!third_party/intelligence/src/*.mjs
 !third_party/lattice/**/*.md
 !third_party/lattice/apps.example.json
 !third_party/lattice/package-lock.json

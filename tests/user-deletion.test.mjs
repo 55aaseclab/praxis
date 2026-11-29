@@ -99,7 +99,7 @@ test('user deletion atomically removes account authorization and automatic space
   const personal = store.ensurePersonalSpace('target');
   store.configureWebAccessBoundary({ apps: { slides: { spaces: ['synthetic-shared'] } } });
   store.setSpaceAppEnrollment({ spaceId: personal.id, appId: 'slides', enabled: true });
-  store.setSpaceAppEnrollment({ spaceId: personal.id, appId: 'intelligence', enabled: true });
+  store.setSpaceAppEnrollment({ spaceId: personal.id, appId: 'slides', enabled: true });
   store.grantResource({ userId: 'target', ...rule(personal.id) });
   store.setWebAccess({ userId: 'target', apps: ['lattice-slides'], prds: true });
   store.setPlatformAdmin({ userId: 'target', enabled: true });

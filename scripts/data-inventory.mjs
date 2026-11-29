@@ -91,7 +91,6 @@ export async function inspectInventoryInput(key, storage, runDocker = dockerOutp
   return inspection?.read(storage, runDocker, safePath);
 }
 // Named CLI compatibility exports delegate to the currently installed app declaration.
-export const inspectIntelligenceRuntime = (...args) => inspectInventoryInput('intelligenceRuntime', ...args);
 
 async function publish(file, value, { sourceRoot, inputFiles }) {
   if (!safePath(file) || inside(sourceRoot, file) || !/^[a-z][a-z0-9-]{0,63}\.json$/.test(file.split('/').at(-1))) throw new Error('Inventory requires a private JSON destination outside source.');

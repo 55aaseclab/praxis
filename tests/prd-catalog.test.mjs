@@ -26,7 +26,6 @@ const metadata = [
   { id: 'praxis', group: 'main', project: 'Praxis', source: 'docs/PRD.md' },
   { id: 'lattice-slides', group: 'third-party', project: 'Lattice', source: 'third_party/lattice/docs/Slides-Platform_PRD.md' },
   { id: 'tingproof', group: 'third-party', project: '听校（TingProof）', source: 'third_party/tingproof/docs/听校_PRD_V1.0.0.md' },
-  { id: 'intelligence', group: 'third-party', project: 'Intelligence', source: 'third_party/intelligence/docs/PRD.md' },
   { id: 'projects', group: 'third-party', project: 'Projects', source: 'third_party/projects/docs/PRD.md' },
   { id: 'letters', group: 'third-party', project: 'Letters', source: 'third_party/letters/PRD.md' },
   { id: 'profiles', group: 'third-party', project: 'Profiles', source: 'third_party/profiles/PRD.md' },

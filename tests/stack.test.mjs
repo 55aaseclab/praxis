@@ -50,7 +50,7 @@ test('blue-green facade keeps its container while application writers retain the
   assert.ok(starts.find(call => call.args.includes('--no-recreate')).args.includes('praxis-public'));
   const replaced = starts.find(call => call.args.includes('--force-recreate')).args;
   assert.ok(!replaced.includes('praxis-public'));
-  assert.ok(replaced.includes('tingproof') && replaced.includes('intelligence'));
+  assert.ok(replaced.includes('tingproof') && replaced.includes('slides'));
 });
 
 test('stack resolves the canonical workspace and writes only private path configuration', async t => {
@@ -302,7 +302,7 @@ test('registered mode rejects symbolic-link sources and duplicate TingProof writ
 async function configuredWorkingRoots(t) {
   const f = await fixture(t);
   const { resolveAppPaths, appStorageSources } = await import('../src/storage/app-paths.mjs');
-  f.config.workingData = { version: 1, roots: { intelligence: join(f.root, 'other-disk/intelligence') } };
+  f.config.workingData = { version: 1, roots: { projects: join(f.root, 'other-disk/projects') } };
   f.config.dockerSourceMode = 'registered';
   const paths = resolveAppPaths(f.config);
   f.config.appSources = appStorageSources(paths, {});
@@ -312,7 +312,7 @@ async function configuredWorkingRoots(t) {
     await writeFile(file, 'Synthetic content.', { mode: 0o600 });
   }
   await mkdir(paths.slidesState, { recursive: true, mode: 0o700 });
-  await mkdir(paths.intelligence, { recursive: true, mode: 0o700 });
+  await mkdir(paths.projects, { recursive: true, mode: 0o700 });
   const settings = await resolveStackSettings({ env: f.env, home: f.root });
   return { ...f, paths, settings };
 }

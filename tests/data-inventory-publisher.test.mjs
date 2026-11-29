@@ -4,17 +4,17 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, lstat, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createDataInventory, inspectIntelligenceRuntime, main } from '../scripts/data-inventory.mjs';
+import { createDataInventory, main } from '../scripts/data-inventory.mjs';
 
 const stamp = '2026-11-18T00:00:00.000Z';
 const app = (id, name = id) => ({ id, name, kind: 'app', source: `third_party/${id}` });
 
 test('publisher covers split app stores without serializing configuration secrets or payloads', () => {
   const value = createDataInventory({
-    registry: ['projects', 'tingproof', 'lattice-slides', 'intelligence', 'future'].map(id => app(id)),
+    registry: ['projects', 'tingproof', 'lattice-slides', 'future'].map(id => app(id)),
     sourceRoot: '/example/source', now: stamp,
     business: { database: '/example/platform/auth.db', eventsDatabase: '/example/platform/events.db', privateToken: 'DO_NOT_INCLUDE_SECRET', apps: {
-      projects: { dataDir: '/example/data/projects' }, intelligence: { dataDir: '/example/data/intelligence' },
+      projects: { dataDir: '/example/data/projects' },
       slides: { dataDir: '/example/data/slides' },
     } },
         slidesSpaces: { spaces: { one: '/example/data/slides/one.json' } },
@@ -48,7 +48,7 @@ async function fixture(t) {
   const sourceRoot = join(root, 'source'), home = join(root, 'home'), base = join(home, '.config/praxis');
   await mkdir(join(sourceRoot, 'config'), { recursive: true }); await mkdir(base, { recursive: true, mode: 0o700 });
   const save = async (path, value, mode = 0o600) => { await writeFile(path, JSON.stringify(value), { mode }); return path; };
-  await writeInstalledAppsFixture(sourceRoot, [app('projects'), app('intelligence')]);
+  await writeInstalledAppsFixture(sourceRoot, [app('projects'), app('tingproof')]);
   const businessFile = await save(join(base, 'business.json'), { apps: { projects: { dataDir: join(root, 'nonexistent-projects') } } });
   const storageFile = await save(join(base, 'storage.json'), { workspaceId: 'example', appSources: [] });
   const outputFile = join(base, 'data-inventory/locations.json');
@@ -89,7 +89,7 @@ test('unregistered optional app configurations produce explicit unknown location
   await rm(f.businessFile); await rm(f.storageFile);
   await main(['publish'], f.options);
   const value = JSON.parse(await readFile(f.outputFile, 'utf8'));
-  assert.equal(value.apps.find(item => item.id === 'intelligence').locations[0].kind, 'unknown');
+  assert.equal(value.apps.find(item => item.id === 'projects').locations[0].kind, 'unknown');
 });
 
 
@@ -106,25 +106,3 @@ test('workspace prefix comes from authoritative configuration without shortening
 });
 
 
-test('Intelligence inventory distinguishes explicit preview from verified readonly working data', () => {
-  const common = { registry: [app('intelligence')], sourceRoot: '/example/source', now: stamp };
-  const preview = createDataInventory({ ...common, intelligenceRuntime: { preview: true } }).apps[0].locations;
-  assert.equal(preview.length, 1); assert.equal(preview[0].kind, 'source');
-  assert.equal(preview[0].hostPath, '/example/source/third_party/intelligence/fixtures/preview.json');
-  const working = createDataInventory({ ...common, intelligenceRuntime: { preview: false, hostPath: '/example/private/intelligence' } }).apps[0].locations;
-  assert.equal(working[0].hostPath, '/example/private/intelligence/intelligence.db');
-  assert.equal(working[0].containerPath, '/data/intelligence/intelligence.db');
-  assert.equal(createDataInventory(common).apps[0].locations[0].kind, 'unknown');
-});
-test('Intelligence runtime discovery is bounded to one trusted service and readonly mount metadata', async () => {
-  const calls = [];
-  const runtime = async metadata => inspectIntelligenceRuntime({ workspaceId: 'example' }, async args => {
-    calls.push(args); return args[0] === 'ps' ? 'abc123abc123' : JSON.stringify(metadata);
-  });
-  assert.deepEqual(await runtime({ environment: ['INTELLIGENCE_PREVIEW=1', 'UNRELATED=not-exported'], mounts: [] }), { preview: true });
-  assert.ok(calls[0].includes('label=com.docker.compose.service=intelligence'));
-  const metadata = { environment: ['INTELLIGENCE_PREVIEW=0'], mounts: [{ Type: 'bind', Source: '/example/private/intelligence', Destination: '/data/intelligence', RW: false }] };
-  assert.deepEqual(await runtime(metadata), { preview: false, hostPath: '/example/private/intelligence' });
-  metadata.mounts[0].RW = true; assert.equal(await runtime(metadata), undefined);
-  assert.equal(await inspectIntelligenceRuntime({ workspaceId: 'example' }, async () => { throw new Error('Synthetic failure'); }), undefined);
-});

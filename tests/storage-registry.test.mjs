@@ -8,10 +8,10 @@ import { registerWorkspace } from '../src/storage/registry.mjs';
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'praxis-lattice-registry-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const id of ['tingproof', 'lattice', 'intelligence', 'projects', 'letters', 'profiles', 'polaris']) {
+  for (const id of ['tingproof', 'lattice', 'projects', 'letters', 'profiles', 'polaris']) {
     await mkdir(join(root, 'third_party', id, '.git'), { recursive: true });
   }
-  for (const path of ['tingproof/data/tingproof.db', 'intelligence/data/intelligence.db']) {
+  for (const path of ['tingproof/data/tingproof.db', 'lattice/data/decks/registry.js']) {
     const file = join(root, 'third_party', path);
     await mkdir(join(file, '..'), { recursive: true });
     await writeFile(file, 'Synthetic registered data.');
@@ -52,14 +52,14 @@ test('all built-in source repositories and build recipes are registered with exi
   const ancillary = { id: 'private-ancillary', path: join(root, 'private', 'archived-source') };
   config.sourceRepos = [ancillary];
   const result = await registerWorkspace(config, root);
-  assert.equal(result.sourceRepos.length, 9);
-  for (const id of ['intelligence', 'projects', 'letters', 'profiles', 'polaris']) {
+  assert.equal(result.sourceRepos.length, 8);
+  for (const id of ['projects', 'letters', 'profiles', 'polaris']) {
     assert.deepEqual(result.sourceRepos.find(item => item.id === id), { id, path: join(root, 'third_party', id) });
   }
   assert.deepEqual(result.sourceRepos.find(item => item.id === ancillary.id), ancillary);
   const paths = result.sourceRepos.find(item => item.id === 'praxis').paths;
   for (const path of ['packaging', 'compose.apps.yaml', 'compose.business.yaml', 'compose.polaris-viewer.yaml', 'compose.polaris-observations.yaml']) assert.ok(paths.includes(path));
   assert.equal(result.appSources.some(item => item.source.includes('polaris')), false);
-  await rm(join(root, 'third_party/intelligence/.git'), { recursive: true });
-  await assert.rejects(registerWorkspace(config, root), /Required source repository is missing: intelligence/);
+  await rm(join(root, 'third_party/projects/.git'), { recursive: true });
+  await assert.rejects(registerWorkspace(config, root), /Required source repository is missing: projects/);
 });

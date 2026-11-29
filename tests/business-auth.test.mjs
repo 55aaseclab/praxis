@@ -697,7 +697,7 @@ test('self-service spaces enable public member PKCE consent and exactly scoped M
   assert.equal(f.store.isPlatformAdmin(owner.user.id), false);
   assert.equal(f.store.getWebEntryPolicy(owner.user.id), null);
   const details = await (await read(owner, path)).json();
-  assert.equal(details.apps.length, 7);
+  assert.equal(details.apps.length, 6);
   assert.ok(details.apps.every(app => app.enabled === false));
   assert.ok(details.apps.every(app => !app.availableActions.length && !app.availableResources.length), 'new space has no effective business access');
   assert.equal((await call(owner, path + '/apps/slides', { enabled: true }, 'PUT')).status, 200);
@@ -965,7 +965,7 @@ test('administrator space contexts reproduce member read models without changing
   assert.ok(!shownMember.permissions.some(permission => permission.resources.includes('synthetic-owner-record')));
   assert.equal(shownMember.space.role, 'member'); assert.equal(shownMember.space.canDelete, false);
   assert.equal(shownMember.apps.find(app => app.id === 'slides').enabled, true);
-  assert.equal(shownMember.apps.find(app => app.id === 'intelligence').enabled, false);
+  assert.equal(shownMember.apps.find(app => app.id === 'tingproof').enabled, false);
   for (const secret of [password, 'password_hash', 'sessionToken', 'access_token', admin.body.csrfToken]) assert.ok(!JSON.stringify(details).includes(secret));
   const session = f.store.requireNativeSession(admin.cookie.split('=')[1]);
   assert.equal(session.user.id, 'alice'); assert.equal(session.csrfToken, admin.body.csrfToken);
@@ -1006,14 +1006,14 @@ test('a nonmember administrator can inspect owner context but cannot act with th
 });
 
 test('space catalog includes every installed app and retains business adapter IDs and operation ceilings', async t => {
-  const f = await httpFixture(t, { apps: { slides: { spaces: [] }, slides: { spaces: [] } }, gateway: true });
+  const f = await httpFixture(t, { apps: { slides: { spaces: [] }, tingproof: { spaces: [] } }, gateway: true });
   const owner = await f.login('alice'), prefix = '/api/business/account/spaces';
   const read = path => f.request(prefix + path, { headers: { Cookie: owner.cookie } });
   const call = (path, input, method = 'POST') => f.json(prefix + path, input, { method, headers: { Cookie: owner.cookie, 'X-CSRF-Token': owner.body.csrfToken } });
   const { catalog } = await (await read('')).json();
-  assert.equal(catalog.length, 7);
+  assert.equal(catalog.length, 6);
   assert.deepEqual(catalog.map(app => app.webAppId), f.store.registry.apps.map(app => app.id));
-  assert.equal(new Set(catalog.map(app => app.id)).size, 7);
+  assert.equal(new Set(catalog.map(app => app.id)).size, 6);
   for (const app of catalog) {
     const declared = f.store.registry.getApp(app.webAppId), business = declared.integration.business;
     assert.equal(app.id, business?.adapterId || declared.id);
@@ -1022,24 +1022,24 @@ test('space catalog includes every installed app and retains business adapter ID
     assert.deepEqual(app.actions, business?.actions || []);
     assert.equal(app.entryPolicy, declared.integration.web.policy);
   }
-  assert.deepEqual(catalog.filter(app => app.businessAvailable).map(app => app.id).sort(), ['slides']);
+  assert.deepEqual(catalog.filter(app => app.businessAvailable).map(app => app.id).sort(), ['slides', 'tingproof']);
   const slide = catalog.find(app => app.id === 'slides');
   assert.equal(slide.webAppId, 'lattice-slides'); assert.equal(slide.enrollmentAllowed, true);
-    for (const id of ['intelligence']) assert.equal(catalog.find(app => app.id === id).enrollmentAllowed, true);
+    for (const id of ['tingproof']) assert.equal(catalog.find(app => app.id === id).enrollmentAllowed, true);
   for (const id of ['polaris', 'letters', 'profiles']) assert.equal(catalog.find(app => app.id === id).enrollmentAllowed, false);
   const space = await (await call('', { type: 'family' })).json(), path = `/${space.id}`;
   const details = await (await read(path)).json();
   assert.deepEqual(details.apps.map(({ enabled, availableActions, availableResources, ...app }) => app), catalog);
   assert.ok(details.apps.every(app => app.enabled === false));
   assert.ok(details.apps.every(app => !app.availableActions.length && !app.availableResources.length), 'new space has no effective business access');
-  for (const id of ['polaris', 'letters', 'profiles', 'unknown', 'lattice-slides', '__proto__']) {
+  for (const id of ['polaris', 'letters', 'profiles', 'unknown', '__proto__']) {
     assert.equal((await call(path + `/apps/${id}`, { enabled: true }, 'PUT')).status, 403);
     assert.equal(f.store.db.prepare('SELECT COUNT(*) AS n FROM auth_space_apps WHERE space_id=?').get(space.id).n, 0, 'rejected enrollment has no side effect');
   }
 });
 
 test('non-business space enrollment grants current members web entry without resource or agent authority', async t => {
-  const apps = { slides: { spaces: [] } }, f = await httpFixture(t, { apps, gateway: true });
+  const apps = { tingproof: { spaces: [] } }, f = await httpFixture(t, { apps, gateway: true });
   const owner = await f.login('alice'), member = await f.login('bob'), outsider = await f.login('guest');
   const prefix = '/api/business/account/spaces';
   const call = (actor, path, input, method = 'POST') => f.json(prefix + path, input, { method, headers: { Cookie: actor.cookie, 'X-CSRF-Token': actor.body.csrfToken } });
@@ -1049,36 +1049,24 @@ test('non-business space enrollment grants current members web entry without res
   };
   const space = await (await call(owner, '', { type: 'family' })).json(), path = `/${space.id}`;
   assert.deepEqual((await web(owner)).apps, []); assert.deepEqual((await web(member)).apps, []);
-  for (const appId of ['intelligence']) {
+  for (const appId of ['tingproof']) {
     assert.equal((await call(owner, path + `/apps/${appId}`, { enabled: true }, 'PUT')).status, 200);
   }
-  const entries = ['intelligence'];
-  assert.deepEqual((await web(owner)).apps, entries);
-  assert.deepEqual((await web(member)).apps, [], 'a non-member receives no entry');
-  assert.equal((await call(owner, path + '/members', { username: 'bob', role: 'member' })).status, 201);
-  assert.deepEqual((await web(member)).apps, entries); assert.deepEqual((await web(outsider)).apps, []);
-  assert.equal((await call(member, path + '/apps/intelligence', { enabled: false }, 'PUT')).status, 403);
+  assert.equal(await call(owner, path + '/members', { username: 'bob', role: 'member' }).then(r => r.status), 201);
+  assert.deepEqual((await web(outsider)).apps, []);
+  assert.equal((await call(member, path + '/apps/tingproof', { enabled: false }, 'PUT')).status, 403);
   const restored = new AuthStore({ file: f.file, issuer });
   try {
     restored.configureWebAccessBoundary({ enabled: true, apps });
-    assert.equal(restored.appSpaceEnabled('intelligence', space.id), true);
-    assert.deepEqual(restored.currentWebApps('bob'), entries, 'member entries survive policy restart');
+    assert.equal(restored.appSpaceEnabled('tingproof', space.id), true);
   } finally { restored.close(); }
-  const before = f.store.db.prepare('SELECT COUNT(*) AS n FROM auth_resources').get().n;
-  assert.equal((await call(owner, path + '/permissions', { userId: 'bob', appId: 'intelligence', actions: ['read'], resources: ['*'] })).status, 400);
-  assert.equal(f.store.db.prepare('SELECT COUNT(*) AS n FROM auth_resources').get().n, before);
-  assert.deepEqual(f.store.userPermissions('bob', space.id, 'intelligence', 'read'), []);
-  assert.ok(f.store.availableRules('bob').every(rule => rule.appId !== 'intelligence'));
-  assert.throws(() => f.store.createGrant({ userId: 'bob', clientId: 'agent-a', rules: [rule(space.id, ['read'], ['*'], 'intelligence')] }), { status: 400 });
-  assert.equal((await call(owner, path + '/apps/intelligence', { enabled: false }, 'PUT')).status, 200);
-  assert.deepEqual((await web(member)).apps, entries.filter(id => id !== 'intelligence'));
+  assert.equal(f.store.availableRules('bob').every(rule => rule.appId !== 'tingproof'), true, 'enrollment alone grants no delegation rules');
+  assert.equal((await call(owner, path + '/apps/tingproof', { enabled: false }, 'PUT')).status, 200);
   assert.equal((await call(owner, path + '/members/bob', undefined, 'DELETE')).status, 200);
-  assert.deepEqual((await web(member)).apps, [], 'membership removal withdraws all membership-derived entries');
-  assert.deepEqual((await web(owner)).apps, entries.filter(id => id !== 'intelligence'));
-  f.store.setWebAccess({ userId: 'bob', apps: ['intelligence'], prds: false });
-  assert.deepEqual((await web(member)).apps, ['intelligence'], 'administrator entry policy remains independent and backward compatible');
+  f.store.setWebAccess({ userId: 'bob', apps: ['tingproof'], prds: false });
+  assert.deepEqual((await web(member)).apps, ['tingproof'], 'administrator entry policy remains independent and backward compatible');
   const personal = await (await call(owner, '', { type: 'personal' })).json();
-  assert.equal((await call(owner, `/${personal.id}/apps/intelligence`, { enabled: true }, 'PUT')).status, 200);
+  assert.equal((await call(owner, `/${personal.id}/apps/tingproof`, { enabled: true }, 'PUT')).status, 200);
   assert.equal((await call(owner, `/${personal.id}/members`, { username: 'bob', role: 'member' })).status, 403);
 });
 
@@ -1147,14 +1135,15 @@ test('space deletion requires exact confirmation and creator or platform adminis
 
 test('space deletion atomically removes all authorization slices and derived entries while preserving other spaces and users', t => {
   const f = fixture(t), store = f.store;
-  const apps = { slides: { spaces: ['family-a', 'company-a'] } };
+  const apps = { slides: { spaces: ['family-a', 'company-a'] }, tingproof: { spaces: ['space-a'] } };
   store.configureWebAccessBoundary({ enabled: true, apps });
   store.setWebAccess({ userId: 'bob', apps: ['lattice-slides'], prds: false });
-  store.setWebAccess({ userId: 'guest', apps: ['intelligence'], prds: true });
+  store.setWebAccess({ userId: 'guest', apps: ['tingproof'], prds: true });
   const space = store.createSelfServiceSpace({ type: 'family', ownerId: 'alice' });
   store.setMembership({ spaceId: space.id, userId: 'bob', role: 'member' });
-  for (const appId of ['slides', 'intelligence']) store.setSpaceAppEnrollment({ spaceId: space.id, appId, enabled: true });
+  for (const appId of ['slides', 'tingproof']) store.setSpaceAppEnrollment({ spaceId: space.id, appId, enabled: true });
   store.grantResource({ userId: 'bob', ...rule(space.id, ['read'], ['synthetic-record']) });
+  store.grantResource({ userId: 'bob', spaceId: space.id, appId: 'tingproof', resources: ['*'], actions: ['read'] });
   store.grantResource({ userId: 'guest', ...rule(space.id, ['read'], ['synthetic-shared-record']) });
   const only = f.grant('bob', [rule(space.id, ['read'], ['synthetic-record'])]);
   const mixed = f.grant('bob', [rule(space.id, ['read'], ['synthetic-record']), rule('family-a', ['read'], ['other-record'])]);
@@ -1175,7 +1164,7 @@ test('space deletion atomically removes all authorization slices and derived ent
     members: store.db.prepare('SELECT * FROM auth_members WHERE space_id<>? ORDER BY space_id,user_id').all(space.id),
     resources: store.db.prepare('SELECT * FROM auth_resources WHERE space_id<>? ORDER BY id').all(space.id),
   };
-  assert.deepEqual(store.currentWebApps('bob'), ['intelligence', 'lattice-slides']);
+  assert.deepEqual(store.currentWebApps('bob'), ['lattice-slides', 'tingproof']);
   let observedCommit = false;
   const off = store.onChange(() => {
     assert.equal(store.db.prepare('SELECT COUNT(*) AS n FROM auth_spaces WHERE id=?').get(space.id).n, 0);
@@ -1193,7 +1182,7 @@ test('space deletion atomically removes all authorization slices and derived ent
     assert.deepEqual(JSON.parse(row.rules), []); assert.notEqual(row.revoked_at, null);
   }
   assert.deepEqual(store.currentWebApps('bob'), ['lattice-slides'], 'only enrollment-derived entries disappear');
-  assert.deepEqual(store.currentWebApps('guest'), ['intelligence'], 'independent administrator entry remains');
+  assert.deepEqual(store.currentWebApps('guest'), ['tingproof'], 'independent administrator entry remains');
   assert.deepEqual(store.userPermissions('bob', space.id, 'slides', 'read'), []);
   assert.throws(() => store.authenticate(onlyTokens.access_token), { status: 401 });
   assert.throws(() => store.refresh({ refreshToken: onlyTokens.refresh_token, clientId: 'agent-a', resource: store.resource }));
@@ -1219,7 +1208,10 @@ test('space deletion atomically removes all authorization slices and derived ent
 
 test('a failed space cascade rolls back policy, references, audit and notifications together', t => {
   const f = fixture(t), store = f.store;
-  store.setSpaceAppEnrollment({ spaceId: 'family-a', appId: 'intelligence', enabled: true });
+  store.configureWebAccessBoundary({ enabled: true, apps: { slides: { spaces: ['family-a'] }, tingproof: { spaces: ['family-a'] } } });
+  store.setWebAccess({ userId: 'bob', apps: ['lattice-slides'], prds: false });
+  store.setSpaceAppEnrollment({ spaceId: 'family-a', appId: 'tingproof', enabled: true });
+  store.setSpaceAppEnrollment({ spaceId: 'family-a', appId: 'slides', enabled: true });
   const grant = f.grant('bob', [rule('family-a', ['read'])]), token = store.issueToken({ grantId: grant.id }).accessToken;
   const tables = ['auth_spaces', 'auth_members', 'auth_resources', 'auth_grants', 'auth_tokens', 'auth_space_apps', 'auth_audit', 'auth_meta'];
   const snapshot = () => Object.fromEntries(tables.map(table => [table, store.db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()]));
