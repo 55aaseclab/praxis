@@ -464,3 +464,7 @@ Calendar 按设备、身份使用 IndexedDB，首次授权使用时保留并导�
 ### 部署与运行回读（补充记录）
 
 受管蓝绿安装完成例行镜像切换：运行 **0.1.163**（healthy），0.1.162 槽健康可回滚。`business.json` 的 `apps.projects` 登记移除（操作前备份保留），受管描述与 Compose 文件移除 projects 服务，对应容器停止并移除；letters/profiles 私档挂载随应用退役从网关环境消失。匿名公开主页回读：零 letters/profiles/projects 引用，应用源码链接恰为三个应用；`/apps/projects/` 返回 404。既有数据原件原样保留。验收记录提交不改变运行代码或应用固定版本。
+
+### 部署与运行回读（补充记录）
+
+受管蓝绿安装完成例行镜像切换：green 活动写者运行 **0.1.163**（healthy），0.1.162 槽健康可回滚。`business.json` 的 `apps.projects` 登记与 letters/profiles 失效 provider 元数据移除（操作前备份保留），受管核心组移除 projects 服务，对应容器停止并移除；letters/profiles 私档挂载随应用退役从网关环境消失。匿名公开主页回读：零 letters/profiles/projects 应用引用，应用源码链接恰为三个应用；`/apps/projects/` 返回 404。`projects.db` 与私档原件原样保留在安装工作区。验收记录提交不改变运行代码或应用固定版本。
