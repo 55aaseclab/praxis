@@ -8,4 +8,4 @@
 	branch = main
 [submodule "third_party/polaris"]
 	path = third_party/polaris
-	url = git@github.com:55aaseclab/polaris-archive-20261119.git
+	url = git@github.com:55aaseclab/polaris.git
