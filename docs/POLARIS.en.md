@@ -2,6 +2,8 @@
 
 [简体中文](POLARIS.md)
 
+> **Superseded in v0.1.165.** The sections below describe the retired read-only viewer edition. Praxis now pins the restored Polaris control plane (polaris 0.5.1); its own data root, control database and vault data live inside the app's managed volume, and the platform consumes only its observation feed read-only. See [POLARIS-VIEWER.md](POLARIS-VIEWER.md) for the retired viewer history.
+
 ## Workspace identity
 
 Praxis storage identifies an installation by its workspace ID. The default working-data root is `<dataRoot>/workspaces/<workspaceId>/apps/polaris`. Select a different registered root with `workingData.roots.polaris`. An existing installation can also have a durable storage key used by its archives, signatures or checkpoints. Preserve both identifiers when moving storage. The administrator-facing reader checks the workspace ID on its observation file.

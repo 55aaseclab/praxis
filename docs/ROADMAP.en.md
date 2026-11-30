@@ -1,6 +1,6 @@
 # Praxis roadmap
 
-Version: 0.1.164
+Version: 0.1.165
 
 [简体中文](ROADMAP.md)
 
@@ -164,7 +164,7 @@ Pin the built-in app sources, publish the registry and document how to start the
 
 ## Milestones and release history
 
-The record below describes v0.1.0 through v0.1.107 at the time of each decision. Test counts and rollout results refer to those releases. For today’s entry points, service setup and read-only Polaris viewer, use the [running guide](RUNNING.md), [built-in app guide](BUILTINS.md) and [viewer guide](POLARIS-VIEWER.md).
+The record below describes v0.1.0 through v0.1.107 at the time of each decision. Test counts and rollout results refer to those releases. For today’s entry points, service setup and the Polaris control plane, use the [running guide](RUNNING.md), [built-in app guide](BUILTINS.md) and the [Polaris notes](POLARIS.md).
 
 This edition describes the active delivery areas, dependencies and evidence. The detailed week-level plans and individual release records remain in the Chinese archive.
 
@@ -352,6 +352,7 @@ The English notes below identify each recorded patch. Build-specific evidence, p
 | v0.1.162 | 2026-11-29 | Retire the Intelligence app: remove its submodule, registration, managed service, provider inventory hooks and tests; archive its documents under docs/intelligence and delete its public repository. |
 | v0.1.163 | 2026-11-29 | Retire the Letters, Profiles and Projects apps: remove their submodules, registration, managed services and tests; archive their documents under docs/ and delete their public repositories. |
 | v0.1.164 | 2026-11-29 | Drop the Remotion and HyperFrames video engines from Lattice (app 0.3.1); remove the prune packaging step and its tests. |
+| v0.1.165 | 2026-11-30 | Recover the Polaris control plane as the polaris app: drop the read-only observer edition and pin the archive lineage (polaris 0.5.1) with the platform-agnostic external observation feed and Praxis adapter. |
 
 ### Public applications with private collections
 

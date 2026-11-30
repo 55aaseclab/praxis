@@ -19,7 +19,7 @@ In a managed installation, a TLS endpoint forwards to the web gateway. The gatew
 | Lattice business | 4328 | Revisioned decks, jobs and content-addressed assets; read-only signing configuration |
 | Memo | 4325 | Registered server guides and records; older browser-only content requires explicit import/export |
 | Intelligence | 4330 | Explicit working roots or declared preview fixtures |
-| Polaris viewer | 18787 | Separate administrator-only viewer and read-only observations file |
+| Polaris | 8787 | Restored administrator-only workflow control plane (pinned polaris 0.5.1) |
 
 For an existing installation, preserve the canonical sources registered in the private storage configuration and the business space mappings. Match the workspace ID and single writer. Restore and verify data before activating services on a new host. Use a default-deny Docker build context to exclude secrets, Git data, private databases, decks and local dependencies.
 
@@ -54,7 +54,7 @@ These contracts describe the service side of a managed installation. In earlier 
 - **Projects:** configure `apps.projects` with `managed:true`, `http://127.0.0.1:4327/api/business`, `dataDir`, `keyFile` and `businessConfigFile`. The version-1 map lists allowed `spaces`. Only the registered 700 directory is writable. The key and mapping are 600 and read-only. All projects use the same service, with resource checks in the managed interface and MCP.
 - **Intelligence:** Intelligence serves `/apps/intelligence/`. `intelligencePreview` defaults to true and can be overridden by `PRAXIS_INTELLIGENCE_PREVIEW=0/1`. Preview reads synthetic fixtures. Live mode uses the configured root's `data.json` and fails closed when missing. Management distinguishes the two modes.
 - **Memo:** `apps.memo` uses fixed `http://127.0.0.1:4325/api/business`, `dataDir`, `keyFile` and explicit `spaces`; set `MEMO_DATA_DIR`, `MEMO_BUSINESS_KEY_FILE` and `MEMO_SPACE_IDS`. Device content that has not been imported still requires export or import from the device.
-- **Polaris:** the platform administrator entry forwards to the dedicated loopback viewer. Mount only an authorized workspace projection if data is required. The viewer serves observation metadata read-only. [Viewer build and deployment](POLARIS-VIEWER.md)
+- **Polaris:** the platform administrator entry proxies to the restored control plane's native server. The platform consumes its platform-agnostic observation feed read-only; the app's own data lives in its managed volume. [Polaris notes](POLARIS.md)
 
 ## First infrastructure cutover and recovery
 

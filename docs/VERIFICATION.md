@@ -476,3 +476,7 @@ Calendar 按设备、身份使用 IndexedDB，首次授权使用时保留并导�
 ### 部署与运行回读（补充记录）
 
 受管蓝绿安装完成例行镜像切换：blue 活动写者运行 **0.1.164**（healthy），0.1.163 槽健康可回滚；Lattice slides 服务随镜像重建。验收记录提交不改变运行代码或应用固定版本。
+
+## 0.1.165——Polaris 存档版恢复为控制平面源码检查
+
+按维护授权恢复 Polaris 产品方向：PRD 判定「只读观察器」边界有误，将旧版控制平面（冻结仓 `polaris-archive-20261119`）恢复为 Polaris，并把只读查看器版本的三个能力做成平台无关产品功能放进恢复版。应用侧（polaris 0.5.1，main）：新增 `apps/polaris/scripts/observer/`（fail-closed 观测快照加载器、按消费方参数化的运行投影核心 `.mjs` 与 TS 门面、只读 feed handler），门户服务器挂载 `/api/observer/*`；新增 Praxis 适配器（`praxis-app.json`、`praxis-integration.mjs` 的代理 web 声明 + 观测源路由守卫 + runtimeTrace 归一化 + 存储/迁移声明 + 受管 Compose 配方、`praxis-provider.mjs`、`Dockerfile.praxis`、图标），产品核心不含任何 Praxis 专属代码。平台侧：drop 只读查看器版 `third_party/polaris` 子模块，改指恢复仓 main；`.dockerignore` 允许清单同步；runtime-traces 测试锚定新观测源路径与投影合同；tingproof-native-access 保留「代理不暴露观测 feed」属性（新增 URL 解码防绕过断言）；storage-image-closure 允许清单收敛；数据清单、app-data、business-stack、demo-workbench、builtin-provider-packaging 等测试随新声明重锚。双语文档更新 PRD（方向修正、目录收敛至三个已装应用）、ROADMAP、BUILTINS、DOCKER、RUNNING、REPOSITORIES、POLARIS*.md（旧查看器文档加取代横幅）。全套平台合成检查 **448** 项：提交树内 **431** 通过、14 项可选跳过、**3** 项失败仅由既有未提交 maintenance 模型变更引起，未随本发行提交。版本按一次 PATCH 对齐 **0.1.165**。本节不宣称独立业务客户端验收；恢复版控制平面的执行器属应用自身能力，平台不代其运行业务工作流。

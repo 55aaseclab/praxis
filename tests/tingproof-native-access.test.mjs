@@ -231,6 +231,6 @@ test('scoped assignment shell and pure public assets require only app entry, nev
 
 test('the native Polaris proxy never exposes its internal Core trace endpoint', async t => {
   const f = await fixture(t);
-  for (const path of ['/apps/polaris/api/praxis/traces', '/apps/polaris/api/praxis/traces?limit=10', '/apps/polaris/api/praxis/traces/child', '/apps/polaris/%61pi/praxis/traces', '/apps/polaris/api/praxis/tra%63es']) assert.equal((await f.request(path, 'platform-admin')).status, 404);
+  for (const path of ['/apps/polaris/api/observer/runs', '/apps/polaris/api/observer/runs?limit=10', '/apps/polaris/api/observer/runs/run-one', '/apps/polaris/api/praxis/traces', '/apps/polaris/%61pi/observer/runs', '/apps/polaris/api/observer/ru%6Es']) assert.equal((await f.request(path, 'platform-admin')).status, 404);
   assert.equal(f.requests.length, 0);
 });

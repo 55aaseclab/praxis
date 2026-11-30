@@ -8,7 +8,7 @@ The 2026-11-19 source audit checked two things for each component: whether its r
 
 The platform records each source URL in [.gitmodules](../.gitmodules) and its revision as a Git tree entry with mode `160000`. A branch name in the table identifies the release source; the gitlink selects the exact build. Compare a submodule checkout’s HEAD with the parent gitlink before changing a pin. An independently maintained app can use `origin` and its tracking branch. A fork can also configure an `upstream` remote to track its source project.
 
-The 2026-11-19 main-branch cutover moved the reviewed Memo, TingProof and Lattice release histories to `main`. Recoverable private bundles retain the preceding histories. The reviewed Polaris repository now uses the canonical `polaris` name, and its preceding source repository is frozen as `polaris-archive-20261119`. The currently published Polaris application remains a read-only observation viewer. [Polaris viewer](POLARIS-VIEWER.md)
+The 2026-11-19 main-branch cutover moved the reviewed Memo, TingProof and Lattice release histories to `main`. Recoverable private bundles retain the preceding histories. In v0.1.165 the read-only viewer rewrite was dropped and the preceding source repository — frozen as `polaris-archive-20261119` — was recovered as the canonical `polaris` repository, now carrying the restored agentic workflow control plane (polaris 0.5.1) with the platform-agnostic observation feed and the Praxis adapter. [Polaris notes](POLARIS.md)
 
 ## 简体中文
 
@@ -18,7 +18,7 @@ The 2026-11-19 main-branch cutover moved the reviewed Memo, TingProof and Lattic
 
 [.gitmodules](../.gitmodules) 记录各源码地址，主仓 Git 树以模式 `160000` 记录相应提交。表中的分支表示当次发布来源，构建采用主仓的 gitlink。更新指针前，应将应用检出的 HEAD 与父仓记录比对。独立维护的仓库通常使用 `origin` 和跟踪分支；派生仓库还可用 `upstream` 跟踪来源项目。
 
-2026-11-19 的主线切换将 Memo、TingProof、Lattice 已审核的发行历史移至 `main`，此前历史保存在可恢复的私有 bundle 中。已审核的 Polaris 仓库统一使用正式名称 `polaris`，此前源码仓冻结为 `polaris-archive-20261119`。当前发布的 Polaris 应用仍为只读观察查看器。[Polaris 查看器](POLARIS-VIEWER.md)
+2026-11-19 的主线切换将 Memo、TingProof、Lattice 已审核的发行历史移至 `main`，此前历史保存在可恢复的私有 bundle 中。v0.1.165 下线只读查看器重写版，把此前冻结为 `polaris-archive-20261119` 的源码仓恢复为正式 `polaris` 仓库，承载恢复后的智能体工作流控制平面（polaris 0.5.1，含平台无关观测源与 Praxis 适配）。[Polaris 说明](POLARIS.md)
 
 | App / 应用 | Public source / 公开仓库 | Publication branch / 发布分支 |
 | --- | --- | --- |

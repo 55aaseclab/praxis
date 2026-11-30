@@ -2,6 +2,8 @@
 
 [English](POLARIS.en.md)
 
+> **v0.1.165 起已被取代。** 下文描述已退役的只读查看器版本。Praxis 现在固定恢复后的 Polaris 控制平面（polaris 0.5.1）；其自有数据根、控制数据库与 Vault 数据保存在应用的受管卷内，平台只以只读方式接入其观测源。退役查看器的历史见 [POLARIS-VIEWER.md](POLARIS-VIEWER.md)。
+
 ## 工作区身份
 
 Praxis 存储使用工作区标识区分各套安装。默认工作数据根目录为 `<dataRoot>/workspaces/<workspaceId>/apps/polaris`。可以用 `workingData.roots.polaris` 登记其他根目录。既有安装还可能使用独立的持久存储键来标识归档、签名或断点。迁移存储时两个标识都要保留。管理员使用的查看器会检查观察文件中的工作区标识。

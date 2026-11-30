@@ -6,7 +6,6 @@
 	path = third_party/lattice
 	url = https://github.com/55aaseclab/lattice.git
 	branch = main
-[submodule "polaris"]
+[submodule "third_party/polaris"]
 	path = third_party/polaris
-	url = https://github.com/55aaseclab/polaris.git
-	branch = main
+	url = git@github.com:55aaseclab/polaris-archive-20261119.git

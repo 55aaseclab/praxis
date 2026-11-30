@@ -21,7 +21,7 @@ Open the printed **Demo workbench** URL and select the app. Use your browser’s
 | `projects` | Creates a projects database. Managed writes require a service grant. |
 | `intelligence` | Opens the app's fictional read-only preview catalog. |
 
-Letters and Profiles require the configured document owner's administrator session and private read-only mounts. Polaris requires a platform administrator. See the [observer image and single-file mount](POLARIS-VIEWER.md). The managed gateway checks the account's grants for service-backed apps. For persistent installations, see each app's README and the [workbench and gateway guide](RUNNING.md).
+Letters and Profiles require the configured document owner's administrator session and private read-only mounts. Polaris is the restored self-hosted workflow control plane, pinned from its own repository and opened only by platform administrators through the managed proxy. Its observation feed is consumed read-only by the platform. See the [Polaris notes](POLARIS.md). The managed gateway checks the account's grants for service-backed apps. For persistent installations, see each app's README and the [workbench and gateway guide](RUNNING.md).
 
 Each component retains its own licensing terms. Several source repositories have no app-level license declaration. The Praxis platform license covers the platform code.
 
@@ -46,6 +46,6 @@ npm run app:demo -- memo 18432
 | `projects` | 创建项目数据库。受管写入需要相应的服务授权。 |
 | `intelligence` | 打开只读的虚构情报示例。 |
 
-书信和个人资料需要配置的文档所有者以管理员身份登录，并通过只读挂载提供原件。Polaris 需要平台管理员权限，部署方法见[查看器镜像和单文件挂载说明](POLARIS-VIEWER.md)。受管网关会为依赖后端的应用核对账号授权。持久化安装请参阅各应用的 README 和[工作台与网关指南](RUNNING.md)。
+书信和个人资料需要配置的文档所有者以管理员身份登录，并通过只读挂载提供原件。Polaris 是恢复后的自托管工作流控制平面，从其自有仓库固定版本，仅平台管理员可通过受管代理打开；平台以只读方式接入其观测源。详见 [Polaris 说明](POLARIS.md)。受管网关会为依赖后端的应用核对账号授权。持久化安装请参阅各应用的 README 和[工作台与网关指南](RUNNING.md)。
 
 各组件沿用自己的许可条款。部分应用仓库未声明应用级许可证。Praxis 平台许可证适用于平台代码。

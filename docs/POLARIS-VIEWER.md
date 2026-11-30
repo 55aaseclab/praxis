@@ -1,5 +1,9 @@
 # Polaris observation viewer / Polaris 观察查看器
 
+> **Superseded in v0.1.165.** Praxis restored the Polaris control plane from its own repository (polaris 0.5.1). The platform now integrates it as an administrator-only proxy app and consumes its platform-agnostic observation feed (`/api/observer/runs`) read-only through the app-owned adapter. This document describes the retired read-only viewer edition and remains for history.
+>
+> **v0.1.165 起已被取代。** Praxis 从 Polaris 自有仓库恢复控制平面（polaris 0.5.1）。平台现在以管理员专用代理应用集成它，并通过应用自有适配器以只读方式接入其平台无关观测源（`/api/observer/runs`）。本文描述已退役的只读查看器版本，仅供历史参考。
+
 ## English
 
 The managed workbench opens the viewer at `/apps/polaris/` after verifying a platform administrator's session. Its backend listens through a single host loopback mapping at `127.0.0.1:18787`. This port is local maintenance access on a trusted host. With the base configuration the work desk, pack list and run history start empty.

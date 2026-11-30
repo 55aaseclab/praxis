@@ -20,7 +20,7 @@ function fixture({ configured = true, runs = [run('run-one')] } = {}) {
   const config = { issuer: 'https://praxis.example', apps: {}, ...(configured ? { appProviders: { polaris: { url: 'http://127.0.0.1:19999' } } } : {}) };
   const registry = { providers: async () => [{ app: { id: 'polaris' }, descriptor: describe(), module: { getTraces } }] };
   const fetchImpl = async (url, options) => {
-    calls++; assert.equal(url.origin, 'http://127.0.0.1:19999'); assert.equal(url.pathname, '/api/praxis/traces'); assert.equal(options.method, 'GET'); assert.equal(options.redirect, 'error'); assert.deepEqual(options.headers, { Accept: 'application/json' });
+    calls++; assert.equal(url.origin, 'http://127.0.0.1:19999'); assert.equal(url.pathname, '/api/observer/runs'); assert.equal(options.method, 'GET'); assert.equal(options.redirect, 'error'); assert.deepEqual(options.headers, { Accept: 'application/json' });
     const body = projectRuntimeTraces({ runs }, { limit: Number(url.searchParams.get('limit')), ...(url.searchParams.has('before') ? { before: Number(url.searchParams.get('before')) } : {}), now });
     body.rawLog = 'PRIVATE_LOG'; if (body.runs[0]) body.runs[0].credentials = 'PRIVATE_CREDENTIAL';
     return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
