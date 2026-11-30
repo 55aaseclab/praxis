@@ -112,34 +112,12 @@ test('blue-green shutdown drains core slots before stopping the original Compose
   assert.deepEqual(calls.filter(([, args]) => args[0] === 'down').map(([name]) => name), ['worker', 'deployment', 'business', 'stack']);
 });
 
-test('configured Polaris is controlled by the existing root lifecycle and participates in exact health', async () => {
-  const { calls, operations } = harness();
-  const services = ['viewer', 'ingress'].map(name => ({ name, state: 'running', health: 'healthy' }));
-  operations.polaris = async args => { calls.push(['polaris', args]); return { enabled: true, healthy: true, services }; };
-  const result = await main(['up', '--polaris-config', '/private/polaris.json'], operations);
-  assert.equal(result.healthy, true); assert.equal(result.services.length, appServiceCount + 4);
-  assert.deepEqual(calls.find(([name, args]) => name === 'polaris' && args[0] === 'up'), ['polaris', ['up', '--config', '/private/polaris.json']]);
-  assert.ok(calls.findIndex(([name, args]) => name === 'polaris' && args[0] === 'up') < calls.findIndex(([name]) => name === 'bootstrap'));
-  operations.polaris = async () => ({ enabled: true, healthy: true, services: services.slice(0, 1) });
-  assert.equal((await main(['status'], operations)).healthy, false);
-  operations.polaris = async () => ({ enabled: false, healthy: true, services: [] });
-  assert.equal((await main(['status'], operations)).services.length, appServiceCount + 2);
-});
-
-test('root shutdown also stops Polaris when another group fails', async () => {
-  const { calls, operations } = harness();
-  operations.worker = async () => { throw new Error('Worker absent'); };
-  operations.polaris = async args => { calls.push(['polaris', args]); };
-  await assert.rejects(main(['down'], operations), /Worker absent/);
-  assert.deepEqual(calls.map(([name]) => name), ['polaris', 'business', 'stack']);
-});
-
 
 test('data locations publish only after a healthy start and use explicit configuration paths', async () => {
   const { calls, operations } = harness();
   operations.inventory = async args => { calls.push(['inventory', args]); };
-  await main(['up', '--config', '/private/storage.json', '--business-config', '/private/business.json', '--polaris-config', '/private/polaris.json'], operations);
-  assert.deepEqual(calls.at(-1), ['inventory', ['publish', '--config', '/private/business.json', '--storage-config', '/private/storage.json', '--polaris-config', '/private/polaris.json']]);
+  await main(['up', '--config', '/private/storage.json', '--business-config', '/private/business.json'], operations);
+  assert.deepEqual(calls.at(-1), ['inventory', ['publish', '--config', '/private/business.json', '--storage-config', '/private/storage.json']]);
   calls.length = 0;
   operations.stack = async args => args[0] === 'status' ? { healthy: false, services: [] } : undefined;
   await assert.rejects(main(['up'], operations), /missing or unhealthy/);

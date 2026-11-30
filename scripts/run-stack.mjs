@@ -12,10 +12,9 @@ import { main as worker } from './storage-worker.mjs';
 import { businessStackPlan, runBusinessStack, coreInstallation, coreConfigFile } from './business-stack.mjs';
 import { readManagedInstallation } from './managed-installation.mjs';
 import { deploymentOverrides } from '../src/deployment/integration.mjs';
-import { main as polaris, POLARIS_SERVICES } from './polaris-stack.mjs';
 import { main as dataInventory } from './data-inventory.mjs';
 
-export async function validateWorkingData({ storageConfig, businessConfig, polarisConfig }) {
+export async function validateWorkingData({ storageConfig, businessConfig }) {
   const json = async file => JSON.parse(await readFile(file, 'utf8'));
   const storage = await json(storageConfig || process.env.PRAXIS_STORAGE_CONFIG || join(homedir(), '.config/praxis/storage.json'));
   if (!storage.workingData) return;
@@ -61,18 +60,17 @@ export async function deploymentOperation(args) {
   return main([command, '--state-dir', configuration.root], { print: false });
 }
 
-export async function main(args = process.argv.slice(2), operations = { stack: args => stack(args, { print: () => {} }), bootstrap, worker: args => worker(args, { print: false }), core: businessOperation, deployment: deploymentOperation, polaris: args => polaris(args, { print: false }), inventory: args => dataInventory(args, { print: () => {} }), validateWorkingData, print: console.log }) {
+export async function main(args = process.argv.slice(2), operations = { stack: args => stack(args, { print: () => {} }), bootstrap, worker: args => worker(args, { print: false }), core: businessOperation, deployment: deploymentOperation, inventory: args => dataInventory(args, { print: () => {} }), validateWorkingData, print: console.log }) {
   const [command = 'up', ...options] = args;
   const coreOperation = operations.core || operations.business;
   if (!coreOperation) throw new Error('Core stack operation is required.');
-  let polarisConfig, storageConfig, businessConfig = await coreConfigFile();
+  let storageConfig, businessConfig = await coreConfigFile();
   for (let index = 0; index < options.length; index += 2) {
-    if (!['--config', '--core-config', '--business-config', '--polaris-config'].includes(options[index]) || !options[index + 1]) throw new Error('Only --config PATH, --core-config PATH, --business-config PATH and --polaris-config PATH are accepted');
-    if (options[index] === '--config') storageConfig = options[index + 1]; else if (options[index] === '--polaris-config') polarisConfig = options[index + 1]; else businessConfig = options[index + 1];
+    if (!['--config', '--core-config', '--business-config'].includes(options[index]) || !options[index + 1]) throw new Error('Only --config PATH, --core-config PATH and --business-config PATH are accepted');
+    if (options[index] === '--config') storageConfig = options[index + 1]; else businessConfig = options[index + 1];
   }
   const storageOptions = storageConfig ? ['--config', storageConfig] : [];
   const businessOptions = ['--config', businessConfig];
-  const polarisOptions = polarisConfig ? ['--config', polarisConfig] : [];
   const excludedServices = storageEntries().filter(({ storage }) => storage.activation?.skipService).map(({ adapterId }) => adapterId);
   const activationFlags = storageEntries().flatMap(({ storage }) => storage.activation?.stackFlag ? [storage.activation.stackFlag] : []);
   const bindingOptions = ['--source-mode', 'registered', ...activationFlags, ...storageOptions];
@@ -92,16 +90,6 @@ export async function main(args = process.argv.slice(2), operations = { stack: a
         if (!group?.healthy || JSON.stringify(actual) !== JSON.stringify(expected.sort())) result.healthy = false;
       } catch (error) { result.groups[name] = { healthy: false, error: error.code || 'UNAVAILABLE' }; result.healthy = false; }
     }
-    if (operations.polaris) {
-      try {
-        const group = await operations.polaris(['status', ...polarisOptions]);
-        if (group?.enabled !== false) {
-          result.groups.polaris = group ?? { healthy: false }; result.services.push(...(group?.services || []));
-          const actual = group?.services?.map(service => service.name).sort() || [];
-          if (!group?.healthy || JSON.stringify(actual) !== JSON.stringify([...POLARIS_SERVICES].sort())) result.healthy = false;
-        }
-      } catch (error) { result.groups.polaris = { healthy: false, error: error.code || 'UNAVAILABLE' }; result.healthy = false; }
-    }
     if (deploymentEnabled) {
       try { result.groups.deployment = await operations.deployment(['status', ...businessOptions]); if (!result.groups.deployment?.healthy) result.healthy = false; }
       catch (error) { result.groups.deployment = { healthy: false, error: error.code || 'UNAVAILABLE' }; result.healthy = false; }
@@ -110,29 +98,27 @@ export async function main(args = process.argv.slice(2), operations = { stack: a
     return result;
   }
   if (command === 'up') {
-    if (operations.validateWorkingData) await operations.validateWorkingData({ storageConfig, businessConfig, polarisConfig });
+    if (operations.validateWorkingData) await operations.validateWorkingData({ storageConfig, businessConfig });
     businessInventory = (await coreOperation(['validate', ...businessOptions]))?.services;
-    if (operations.polaris) await operations.polaris(['validate', ...polarisOptions]);
     await operations.stack(['up', ...bindingOptions, ...deferred]);
     await coreOperation(['up', ...businessOptions, ...deferred]);
     if (deploymentEnabled) await operations.deployment(['up', ...businessOptions]);
     if (deploymentEnabled) await operations.stack(['activate', ...bindingOptions]);
-    if (operations.polaris) await operations.polaris(['up', ...polarisOptions]);
     await operations.bootstrap(['activate-bind', ...storageOptions, '--business-config', businessConfig]);
     await operations.worker(['up', ...storageOptions]);
     const result = await status();
     if (!result.healthy) throw new Error('The unified stack has missing or unhealthy services; inspect its grouped status.');
-    if (operations.inventory) await operations.inventory(['publish', '--config', businessConfig, ...(storageConfig ? ['--storage-config', storageConfig] : []), ...(polarisConfig ? ['--polaris-config', polarisConfig] : [])]);
+    if (operations.inventory) await operations.inventory(['publish', '--config', businessConfig, ...(storageConfig ? ['--storage-config', storageConfig] : []), ]);
     return result;
   } else if (command === 'down') {
     const errors = [];
-    for (const [operation, parameters] of [[operations.worker, ['down', ...storageOptions]], ...(operations.polaris ? [[operations.polaris, ['down', ...polarisOptions]]] : []), ...(deploymentEnabled ? [[operations.deployment, ['down', ...businessOptions]]] : []), [coreOperation, ['down', ...businessOptions]], [operations.stack, ['down', ...bindingOptions]]]) {
+    for (const [operation, parameters] of [[operations.worker, ['down', ...storageOptions]], ...(deploymentEnabled ? [[operations.deployment, ['down', ...businessOptions]]] : []), [coreOperation, ['down', ...businessOptions]], [operations.stack, ['down', ...bindingOptions]]]) {
       try { await operation(parameters); } catch (error) { errors.push(error); }
     }
     if (errors.length) throw errors[0];
   } else if (command === 'status') {
     return status();
-  } else throw new Error('Usage: run-stack.mjs up|down|status [--config PATH] [--core-config PATH] [--business-config PATH] [--polaris-config PATH]');
+  } else throw new Error('Usage: run-stack.mjs up|down|status [--config PATH] [--core-config PATH] [--business-config PATH]');
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) main().then(result => { if (result && !result.healthy) process.exitCode = 1; }).catch(error => {
   console.error(`Stack orchestration failed: ${error.code || error.message}`);
